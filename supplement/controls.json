@@ -1,0 +1,17 @@
+{
+  "rejected": 12,
+  "controls": [
+    "false protection (primary)",
+    "false protection (grid)",
+    "wrong half, size 8, side 0",
+    "wrong interval (grid), size 8, side 0",
+    "wrong half, size 8, side 1",
+    "wrong interval (grid), size 8, side 1",
+    "wrong half, size 12, side 0",
+    "wrong interval (grid), size 12, side 0",
+    "wrong half, size 12, side 1",
+    "wrong interval (grid), size 12, side 1",
+    "omitted third-mask repair (primary)",
+    "omitted third-mask repair (grid)"
+  ]
+}

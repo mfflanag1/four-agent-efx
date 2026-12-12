@@ -1,0 +1,14 @@
+{
+  "sha256": "db608688b695d9728e62593005afbc52257b0982dfa61adfc4051775a91e1e77",
+  "universal_keys": 198297,
+  "largest_base": 33,
+  "labelled_residues": 4194304,
+  "orbits": 193600,
+  "direct": 193472,
+  "other": 128,
+  "elementary": 44,
+  "families": 71,
+  "requests": 9044,
+  "pair_keys": 2,
+  "third_mask_checks": 18
+}

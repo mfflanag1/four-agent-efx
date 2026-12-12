@@ -1,0 +1,356 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.06in,top=1.02in,bottom=1.05in,headheight=15pt,headsep=16pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,amsmath,amsthm,newtxmath,microtype}
+\usepackage{booktabs,array,enumitem,xcolor,fancyhdr,tikz}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\definecolor{ink}{HTML}{123252}
+\definecolor{accent}{HTML}{00645C}
+\definecolor{ochre}{HTML}{8A410E}
+\hypersetup{pdftitle={EFX for four agents with personalized bi-valued chore costs},pdfauthor={Maxwell Flanagan},
+colorlinks=true,citecolor=accent,linkcolor=accent,urlcolor=accent,bookmarksnumbered}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Maxwell Flanagan}
+\fancyhead[R]{\small\color{ink}EFX for four agents with personalized bi-valued chore costs}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyfoot[C]{\small\thepage}
+\setlist{leftmargin=1.65em,itemsep=3pt,topsep=5pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ba}{\mathsf A}
+\newcommand{\bb}{\mathsf B}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\fontsize{23}{26}\selectfont\bfseries\color{ink} EFX for four agents with personalized\\[3pt] bi-valued chore costs\par}
+\vspace{11pt}
+{\large\href{https://orcid.org/0009-0004-0602-1440}{Maxwell Flanagan}\par}
+\vspace{3pt}
+{\small Independent researcher, Brooklyn, NY, USA\quad $\cdot$\quad Draft of 12 December 2026}
+\end{center}
+\vspace{3pt}
+\begin{abstract}
+\noindent
+Four agents must divide indivisible chores. Costs are additive. Each agent uses at most two nonnegative item costs, and the two levels may differ across agents. We prove that a complete allocation exists in which deleting any one chore from an agent's own bundle eliminates her envy of every other agent. This answers a question of He and Tao. The proof is computer-assisted and gives a linear-time algorithm in the arithmetic model. Its main step characterizes when the agents' classifications of chores as cheap or expensive suffice to find a single allocation valid for all cost levels. After setting aside chores cheap for at least three agents, there is exactly one exceptional family. The cheap sets are two complementary pairs, their multiplicities are odd and at least three, and their sum is divisible by four. In this family one binary comparison is necessary and sufficient. A finite table certifies the other cases for arbitrarily many chores.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose four people must divide a list of duties. Each person can say which duties are routine and which are burdensome. Two people may agree on the classification and disagree about its significance. One might find a burdensome duty twice as costly as a routine one, another twenty times as costly. Does the difference matter for the existence of a fair division? When does it matter for the choice of the division?
+
+We use \emph{envy-freeness up to any chore} (EFX). If an agent prefers someone else's bundle, removing any one chore from her own bundle must eliminate that envy. A complete allocation assigns every chore exactly once. Costs are additive and may be zero. An agent who receives a zero-cost chore must therefore be envy-free.
+
+\begin{theorem}\label{thm:main}
+For four agents with at most two distinct nonnegative item costs per agent, every finite set of chores admits a complete EFX allocation. With a fixed certificate table, an allocation can be found in $O(m+1)$ arithmetic operations and comparisons for $m$ explicitly listed chores, and in polynomial bit time for rational costs.
+\end{theorem}
+
+He and Tao \cite[Theorems 1 and 3]{ht} proved existence for four agents sharing a common pair of costs and showed that three positive cost levels can preclude EFX already at four agents. They left the personalized case open \cite[Sections 5.7 and 6]{ht}. \Cref{thm:main} gives a sharp boundary at four agents in terms of the number of cost levels \emph{per agent}. Even if the eight cost levels across the four agents are all different, two per agent suffice.
+
+The proof yields a second result about information. We first solve a restricted problem using only the classifications and, in a precisely specified case, one comparison. A matching argument then restores the remaining chores. This last step may use further cost information.
+
+The calculation behind the proof is finite for two reasons. A bundle comparison is linear in the observer's relative cost, so verifying its two endpoints settles a continuum of prices. A strengthened removal condition then lets us add arbitrarily many copies of a chore type in groups of four. The supplement supplies 198,297 witnesses and two ways to check their coverage.
+
+\newpage
+\section{Personalized costs and the information problem}\label{sec:model}
+Let $N=\{1,2,3,4\}$ and let $M$ be a set of $m$ chores. Write $c_i(P)=\sum_{e\in P}c_i(e)$ for the cost agent $i$ assigns to bundle $P$. An allocation $P=(P_1,P_2,P_3,P_4)$ is a partition of $M$, allowing empty bundles. It is EFX if
+\begin{equation}\label{eq:efx}
+ c_i(P_i)-c_i(e)\le c_i(P_j)\qquad(i,j\in N,\ e\in P_i).
+\end{equation}
+For a nonempty bundle, checking a cheapest owned chore suffices. Call the remaining cost after such a removal the \emph{trimmed cost}. Empty bundles impose no removal constraints on their owners.
+
+Divide each nonzero cost row by its maximum. Agent $i$ now has costs $x_i$ and $1$ for some $x_i\in[0,1]$. A constant positive row can use $x_i=1$. Replace an identically zero row by a constant one row, since the original row accepts every allocation. The empty instance is immediate. Mark a chore $e$ by its \emph{cheap set} $S(e)\subseteq N$. Agent $i$ pays $x_i$ if $i\in S(e)$ and one otherwise. Ties may be marked either way. In the algorithm a constant row marks every chore expensive.
+
+Fix the cheap sets and allow $x=(x_1,x_2,x_3,x_4)$ to range independently over $[0,1]^4$. Call an allocation \emph{universal} for these sets if it is EFX for every such $x$. Equivalently, it suffices to require EFX throughout $(0,1)^4$, by continuity of each inequality in~\eqref{eq:efx}. An instance is \emph{reduced} if $|S(e)|\le2$ for every chore. The empty cheap set is allowed.
+
+\begin{theorem}\label{thm:info}
+A reduced instance admits a universal allocation unless all three conditions below hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Exactly two cheap sets occur, a pair and its complement in $N$.
+\item Their multiplicities $p,q$ are both odd and at least three.
+\item $p+q$ is divisible by four.
+\end{enumerate}
+When all three hold, no universal allocation exists. Given the cheap sets, it suffices to choose an agent $i$ and ask whether $2x_i\le1$. Both the agent and the two possible output allocations can be selected before learning the answer.
+\end{theorem}
+
+We call the instances satisfying (i)--(iii) the \emph{parity family}. The information claim concerns deterministic procedures given the cheap sets. In the original units the question asks whether two cheap chores cost at most one expensive chore. Necessity means that no procedure using the sets alone can guarantee EFX on that input.
+
+\subsection*{Related work}
+
+Kobayashi, Mahara and Sakamoto \cite[Theorem 5.1]{kms} give a polynomial-time algorithm for three personalized bi-valued agents, allowing a zero level. Their insertion lemma \cite[Lemma 4.2]{kms} lets us pass from reduced instances to general ones. He and Tao \cite[Section 5]{ht} use the same split by cheap-set size for a common cost ratio. Their solution for ratios above two uses a multigraph on the agents. Their Section 5.7 identifies steps that compare different agents' ratios and can fail under personalization. Our finite check instead treats each observer's cost levels separately. We use their observation about the importance of the cheapest removal when combining allocations \cite[Lemma 2]{ht}.
+
+\newpage
+With two \emph{types of chores}, the cost matrix has only two distinct columns. Aziz, Lindsay, Ritossa and Suzuki \cite{alrs} prove EFX existence under this restriction. Davidiuk, Dementiev and Ignatiev \cite{ddi} obtain EFX and Pareto optimality for two chore types with positive costs. The parity family has two columns, but the question here is whether \emph{the same} allocation works for every choice of the two levels in each row. In general our theorem allows up to sixteen columns. We make no efficiency guarantee. For common costs $\{1,2\}$, Lin, Wu and Zhou \cite{lwz} give EFX with fractional Pareto optimality. For four agents and a general common pair, He and Tao \cite[Theorem 2]{ht} show that EFX can be incompatible even with Pareto optimality.
+
+The information question is related to work on fair division of goods. Benadè et al.\ \cite{bhpv} study stochastic-dominance guarantees under random renaming, and Filos-Ratsikas, Kalantzis and Voudouris \cite{fkv} study approximate EFX with rankings and additional queries. Our inputs specify two tiers for each agent. We seek exact EFX in the worst case over all cost levels consistent with these tiers.
+
+\section{Why cost information can be necessary}\label{sec:lower}
+Write $\ba=\{2,3\}$ and $\bb=\{1,4\}$ for two complementary cheap sets. A letter also denotes a chore of that set. Consider three $\ba$ chores and five $\bb$ chores. The example in \cref{fig:eight} uses only agent 4's comparison. In the first allocation her trimmed cost is $2x_4$ and bundle 3 costs her one. In the second her trimmed cost is one and bundle 1 costs her $2x_4$. Thus the two choices meet at exactly $x_4=1/2$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\foreach \i in {1,2,3,4}{
+  \node[text=ink] at (2.75*\i,1.7) {\bfseries Agent \i};
+  \node[font=\footnotesize] at (2.75*\i,1.27) {\ifnum\i=1 $\bb$ cheap\else\ifnum\i=4 $\bb$ cheap\else $\ba$ cheap\fi\fi};
+}
+\draw[ink!45] (-1.5,0.95)--(12.20,0.95);
+\node[anchor=west] at (-1.5,.41) {$2x_4\le1$};
+\node[anchor=west] at (-1.5,-.62) {$2x_4\ge1$};
+\tikzset{A/.style={draw=accent,fill=accent!9,text=accent,circle,minimum size=5.8mm,inner sep=0pt},
+ B/.style={draw=ochre,fill=ochre!8,text=ochre,rounded corners=.8mm,minimum size=5.8mm,inner sep=0pt}}
+\foreach \x/\y/\s in {2.4/.41/B,3.1/.41/B,5.15/.41/A,5.85/.41/A,8.25/.41/A,10.3/.41/B,11/.41/B,11.7/.41/B,
+  2.4/-.62/B,3.1/-.62/B,5.15/-.62/A,5.85/-.62/B,7.9/-.62/A,8.60/-.62/B,10.65/-.62/A,11.35/-.62/B}{
+ \node[\s] at (\x,\y) {\textsf{\s}};
+}
+\end{tikzpicture}
+\caption{Three chores cheap for agents 2 and 3, and five cheap for agents 1 and 4. Each row gives an entire allocation. Either is valid at equality, regardless of the other agents' cost levels.}\label{fig:eight}
+\end{figure}
+
+\begin{proposition}\label[proposition]{prop:parity}
+No member of the parity family has a universal EFX allocation. This remains true if one restricts attention to common, strictly positive, distinct cost levels.
+\end{proposition}
+\begin{proof}
+Let $p+q=4k$, so $k\ge2$. Consider common costs $\{x,1\}$. For $1-1/k<x<1$, EFX forces exactly $k$ items per bundle. Otherwise some bundle has at least $k+1$ items and another at most $k-1$. After one removal the former still costs its owner at least $kx>k-1$.
+
+Now take $0<x<1/2$ and suppose each bundle has size $k$. A bundle with $h$ expensive items costs $kx+h(1-x)$ to its observer. Any owner with a cheap item must minimize the expensive count across all bundles in her view, since deleting a cheap item saves only $x<1-x$.
+
+Suppose an owner has only expensive items. Her trimmed cost is $k-1$. If another bundle contains $d$ cheap items in her view, it costs $k-d(1-x)$, so $d\le1$. At least three items are cheap for this owner. Thus each of the other three bundles must contain exactly one. Both agents with the opposite ordering then hold one expensive and $k-1$ cheap items each. They see zero expensive items in the original owner's bundle, contradicting the minimum-count condition.
+
+Consequently every agent owns a cheap item. Within each pair the two owners minimize the same expensive count and hence have the same counts of both letters. This makes both totals even, a contradiction.
+\end{proof}
+
+\section{Extending an allocation by complete rounds}\label{sec:round}
+For $F\subseteq N$, say that an EFX allocation is \emph{protected on $F$} if it also satisfies
+\begin{equation}\label{eq:extra}
+ c_i(P_i)-x_i\le c_i(P_j)\qquad(i\in F,\ j\in N).
+\end{equation}
+This comparison is already required if $i$ owns a cheap item. When she owns only expensive items, it tests what would happen after a cheap item became available for removal. At $x_i=0$ it requires envy-freeness. A \emph{round} of set $S$ adds one chore of cheap set $S$ to every bundle.
+
+\begin{lemma}\label[lemma]{lem:round}
+An allocation protected on $F$ remains EFX and protected on $F$ after any number of rounds of any sets $S\subseteq F$.
+\end{lemma}
+\begin{proof}
+Each observer sees the same increment in all four bundles, so \eqref{eq:extra} and every old removal comparison persist. Removing a new cheap item requires precisely \eqref{eq:extra} before the additions, by cancellation. Removing a new expensive item subtracts at least as much as removing any old one. For an originally empty bundle the corresponding left side after cancellation is $-1$. This proves the claim, including rounds of the empty cheap set.
+\end{proof}
+
+For a fixed allocation let $h_{ij}$ count the items in bundle $j$ expensive for agent $i$, and put $s_j=|P_j|$. Then
+\begin{equation}\label{eq:affine}
+ c_i(P_j)=h_{ij}+(s_j-h_{ij})x_i.
+\end{equation}
+All comparisons involving observer $i$ are affine in $x_i$ alone. This gives an exact integer test.
+
+\begin{lemma}\label[lemma]{lem:ends}
+An allocation with nonempty bundles is universal and protected on $F$ throughout the price cube if and only if
+\begin{equation}\label{eq:endpoints}
+ \max_j s_j-\min_j s_j\le1,\qquad
+ h_{ii}-\one_{\{i\notin F,\ h_{ii}=s_i\}}\le\min_j h_{ij}\quad(i\in N).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At $x_i=1$, deleting an item subtracts one, giving the size condition over all owners. At $x_i=0$, the smallest required subtraction is zero if the owner has a cheap item or belongs to $F$, and one otherwise. This gives the second condition. Each comparison for each fixed removal and rival follows by interpolation. Conversely both endpoints must pass.
+\end{proof}
+
+\subsection*{One comparison for the whole parity family}
+The two small inventories in \cref{tab:pairs} suffice. Relabel the agents so the cheap sets are $\ba$ and $\bb$ as in \cref{sec:lower}. A word lists chores in a bundle. The last column specifies which agents must satisfy the stronger bound when full rounds are restored.
+\begin{table}[h]
+\centering
+\caption{The four allocations that use price information. Multiplicities are given in the order $\ba,\bb$. A condition in the second column restricts just one coordinate.}\label{tab:pairs}
+\smallskip
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Counts & Condition & $P_1$ & $P_2$ & $P_3$ & $P_4$ & $F$\\ \midrule
+$(3,5)$ & $2x_4\le1$ & $\bb^2$ & $\ba^2$ & $\ba$ & $\bb^3$ & $\{1,4\}$\\
+        & $2x_4\ge1$ & $\bb^2$ & $\ba\bb$ & $\ba\bb$ & $\ba\bb$ & $\{1,4\}$\\
+\addlinespace
+$(5,7)$ & $2x_2\le1$ & $\bb^2$ & $\ba^3\bb$ & $\ba^2\bb$ & $\bb^3$ & $N$\\
+        & $2x_2\ge1$ & $\bb^3$ & $\ba^2\bb$ & $\ba^3$ & $\bb^3$ & $N$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $(3,5)$ the comparisons for agent 4 were given in \cref{sec:lower}. For $(5,7)$ agent 2 compares $1+2x_2$ with the cost $2$ of bundle 1 in the first allocation, and $1+x_2$ with the cost $3x_2$ of bundle 3 in the second. To see that these comparisons suffice, substitute the displayed words into \eqref{eq:affine}. For the distinguished agent every other rival costs at least the trimmed cost on the stated interval. For each remaining agent, both endpoint inequalities hold without any restriction on her own price. The supplementary verifier checks all four lines at the endpoints of their stated intervals, including the common boundary.
+
+One count is $3$ modulo four and the other is $1$ modulo four. The latter is at least five. If the former is three, call the set occurring three times $\ba$. Use $(3,5)$ and add only $\bb$ rounds. Otherwise the count congruent to three is at least seven. Call its set $\bb$ and use $(5,7)$, adding rounds of either set. \Cref{lem:round} applies to the indicated $F$ in each case. This proves the upper bound on information for the parity family.
+
+\section{A finite certificate for all other reduced instances}\label{sec:finite}
+
+There are eleven possible cheap sets in a reduced instance. Write $\calA=\{S\subseteq N:|S|\le2\}$, and let $z_S$ count chores with cheap set $S$. Divide each count by four,
+\[
+ z_S=d_S+4q_S,\qquad 0\le d_S<4.
+\]
+A certificate for a pair $(b,F)$ is an allocation of the inventory $b$ into four nonempty bundles satisfying \eqref{eq:endpoints}. We use the following rule to choose a small base inventory.
+
+\begin{enumerate}
+\item First try $(d,N)$. A certificate for this pair permits the restoration of every round.
+\item Otherwise let $\calL$ be an inclusion-minimal subfamily of the nonempty sets $S$ with $q_S>0$ whose union equals the union of all those sets. The empty family is possible. Retain one round for each selected set, giving
+\begin{equation}\label{eq:base}
+ b_S=d_S+4\one_{\{S\in\calL\}},\qquad F=\bigcup_{S\in\calL} S.
+\end{equation}
+If $\calL$ is empty and $\sum_S d_S<4$, give at most one residual chore to each agent and restore the rounds of the empty cheap set. This is the elementary case.
+\end{enumerate}
+
+Each selected set contains an agent belonging to no other selected set. Otherwise that set could be discarded. Thus $|\calL|\le4$. More importantly, \emph{every} omitted round is a subset of $F$ in the sense of \cref{lem:round}, even if its cheap set never occurs in $b$. This is why it suffices to remember a union of cheap sets.
+
+\begin{lemma}[Finite check]\label[lemma]{lem:finite}
+For every residual vector $d$, the table in the supplement supplies a certificate for $(d,N)$ or it satisfies the following requirements for every inclusion-minimal family $\calL$ in step 2.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Outside the elementary case, the table supplies a certificate for \eqref{eq:base} except for two pairs up to simultaneous permutation of agents. In the notation of \cref{tab:pairs} these are
+\[
+ (\ba^3\bb^5,\{1,4\})\quad\text{and}\quad(\ba^5\bb^7,N).
+\]
+\item For either exceptional pair, adding one round of any third cheap set $T\in\calA\setminus\{\ba,\bb\}$ gives an inventory with a certificate protected on all of $N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of \cref{thm:info} given \cref{lem:finite}]
+If the selected base has a certificate, use \cref{lem:ends,lem:round} to restore the omitted rounds. Otherwise, apart from the elementary case, the base consists of one of the two exceptional pairs. If the original inventory contains a third cheap set $T$, then $d_T=0$, since the base contains none of it. There are at least four copies of $T$. Retain one more round of $T$ and apply part (b), which allows every remaining round. This includes $T=\varnothing$.
+
+If no third set occurs, adding rounds of the two present sets to the exceptional base preserves odd multiplicities of at least three and total size divisible by four. The original inventory is in the parity family. The construction in \cref{tab:pairs} and \cref{prop:parity} settle that case. All base selections, permutations and restorations of item labels can be fixed using the cheap sets alone.
+\end{proof}
+
+\subsection{Verification of the finite lemma}\label{sec:verify}
+We describe the full finite computation so it can be implemented from the statement. The file \code{universal.txt} supplies only witnesses. The checker derives each inventory and tests its validity. Constructing this file is optional for verification.
+
+Encode $S$ by the integer $\sum_{i\in S}2^{i-1}$. In increasing order the eleven sets have hexadecimal digits
+\[
+ \code{0},\ \code{1},\ \code{2},\ \code{3},\ \code{4},\ \code{5},\ \code{6},\ \code{8},\ \code{9},\ \code{a},\ \code{c}.
+\]
+Each line starts with the \emph{decimal} encoding of $F$, followed by four words of hexadecimal digits in owner order. For example, the record \code{15 990 600 609 996} certifies the $(3,5)$ inventory with a third set consisting of four chores expensive to everyone. All four sizes are three. The two $\bb$ owners each see one expensive item in their own bundle and at least one in every bundle. The two $\ba$ owners each see two expensive items in their own bundle and at least two in every bundle. Thus the record passes \eqref{eq:endpoints} even with $F=N$.
+
+Permuting agents relabels owners, cheap sets, the set $F$ and the price coordinates together. This preserves universality. Write $[b,F]$ for the lexicographically least pair under the 24 permutations, comparing inventories in digit order followed by the integer encoding of $F$. Reversing a permutation recovers a witness for the original labels.
+
+\begin{table}[h]
+\centering\small
+\caption{Finite verification of \cref{lem:finite}. Requests can coincide after relabelling. The last eight certificates handle the possible third sets.}\label{tab:counts}
+\smallskip
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Count\\ \midrule
+Labelled residue vectors $4^{11}$ & 4,194,304\\
+Residue orbits & 193,600\\
+Orbits with a direct certificate for $(d,N)$ & 193,472\\
+Other orbits, of which 44 have fewer than four residual items & 128\\
+Minimal families over all unions, including the empty family & 71\\
+Requests after elementary cases are removed & $128\cdot71-44=9,044$\\
+Distinct exceptional pairs up to relabelling & 2\\
+Third-set checks, before relabelling & $2\cdot9=18$\\
+Distinct universal certificates & $198,289+8=198,297$\\
+Largest number of items in a certificate & 33\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Computer-assisted proof of \cref{lem:finite}]
+For each record count the digits in its four words to obtain $b$ and compute $s_j$ and $h_{ij}$ directly. Reject malformed records and any violation of \eqref{eq:endpoints}. Let $C$ be the set of pairs from the accepted records. Let $D$ consist of the canonical forms of the two stated exceptions. Enumerate the $2^{10}$ subfamilies of $\calA\setminus\{\varnothing\}$, retaining exactly those for which deletion of any member changes the union. Denote the resulting list by $\mathcal H$.
+
+\newpage
+The following loop performs the exhaustive check. Here $e_T$ denotes the unit inventory at $T$, and a failed requirement stops the check.
+\begin{center}
+\begin{minipage}{.955\linewidth}
+\hrule\smallskip
+\small
+\textbf{For each} $d\in\{0,1,2,3\}^{11}$ in increasing order, skipping marked vectors\\
+\hspace*{1em}Mark all permutations of $d$. If $(d,N)\in C$, continue to the next $d$.\\
+\hspace*{1em}\textbf{For each} $\calL\in\mathcal H$\\
+\hspace*{2em}Compute $(b,F)$ by \eqref{eq:base}. If $\sum_S b_S<4$, continue to the next $\calL$.\\
+\hspace*{2em}If $[b,F]\in C$, continue to the next $\calL$. Otherwise require $[b,F]\in D$.\\
+\hspace*{2em}\textbf{For each} $T\in\calA$ with $b_T=0$, require $[b+4e_T,N]\in C$.
+\smallskip\hrule
+\end{minipage}
+\end{center}
+The first unmarked vector in each orbit is canonical. Every possible choice in \eqref{eq:base} occurs in the inner loop because a family minimal for its own union is precisely a member of $\mathcal H$. The two exceptions have just two nonzero coordinates, so the final loop checks exactly the third sets in part (b). The program \code{verify.py} completes every requirement with the counts in \cref{tab:counts}. It also verifies the four price-dependent allocations separately. This proves the lemma.
+\end{proof}
+
+Two counts are easy to check independently. The numbers of minimal families of sizes $0,1,2,3,4$ are $1,10,33,26,1$. For the orbit count, the identity, a transposition, a double transposition, a three-cycle and a four-cycle induce $11,8,7,5,4$ cycles on $\calA$, respectively. A fixed vector is constant on these cycles. Burnside's lemma therefore gives
+\[
+ \frac{4^{11}+6\cdot4^8+3\cdot4^7+8\cdot4^5+6\cdot4^4}{24}=193{,}600.
+\]
+
+\section{Restoring the other chores}\label{sec:insert}
+We now allow all sixteen cheap sets. We include the matching argument to clarify why a zero lower cost and ties cause no difficulty.
+
+\begin{lemma}[Insertion {\cite[Lemma 4.2]{kms}}]\label[lemma]{lem:insert}
+Suppose that at least three agents each value a new chore at a cost no greater than that of any previously allocated chore. From an EFX allocation one can add the new chore to a bundle and reassign the bundles to obtain another EFX allocation.
+\end{lemma}
+\begin{proof}
+Choose three qualifying agents. Each points to the owner of a cheapest bundle in her own view. If there is a directed cycle, possibly a loop, give every cycle member the bundle she points to. Add the chore to one of these bundles. Its new owner can remove any item and pay at most the cost of the old chosen bundle, since the added chore is cheapest for her. The other cycle members received cheapest bundles. Everyone else kept her bundle, and the only changed comparison bundle grew weakly in cost.
+
+Otherwise every path ends at the fourth agent. Add the chore to that agent's bundle. If the agent accepts it under EFX, we are done. If not, a cheapest bundle in the updated allocation belongs to someone else. Give the fourth agent this bundle. Follow the old path from its owner to the fourth agent, giving each predecessor the bundle to which she pointed. The last predecessor receives the enlarged bundle. She accepts it by the same cheapest-removal argument, since it was a cheapest bundle before the addition. Off the path every owner still accepts her bundle. Nonnegative costs guarantee throughout that a cheapest bundle is acceptable.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Set aside all chores with $|S(e)|\ge3$. The remaining instance is reduced, so \cref{thm:info} gives an EFX allocation. Reinsert the deleted chores in any order using \cref{lem:insert}. Each is a minimum-cost chore for at least three agents even after earlier insertions. Scaling back preserves all comparisons, and any initially all-zero row is indifferent.
+
+For the running time, scan the input to form the cheap sets and lists of item labels. The table size, the number of possible permutations and the number of base lookups are absolute constants. Distributing actual labels within each set and adding rounds takes $O(m+1)$ operations. To implement insertion, maintain for each observer and each physical bundle the total cost and the cheapest item cost, with a separate convention for emptiness. Try the four possible locations for the new chore. For each location, test the 24 assignments of bundles to agents against \eqref{eq:efx} using these summaries. One succeeds by \cref{lem:insert}. Update the modified bundle and its summaries, keeping the bundles by reference. This takes constant work per insertion and linear space overall.
+
+For rational inputs a row total is an integer combination of at most two input prices with coefficients at most $m$. Using a common denominator within each row keeps bit lengths bounded by the input price lengths plus $O(\log(m+1))$. All comparisons, including the half-price test, can be performed exactly in polynomial bit time.
+\end{proof}
+
+\section{Reproduction and scope}\label{sec:repro}
+
+\paragraph{Generating witnesses.}
+The deterministic generator \code{search.cpp} works from the eleven cheap sets alone. For each required pair it tries bundle sizes $\lfloor |b|/4\rfloor$ and $\lceil |b|/4\rceil$, where $|b|$ denotes the number of items. In owner order it enumerates submultisets of the remaining inventory, trying cheap items first. On constructing bundle $i$ it checks the expensive-count inequalities against earlier bundles in both directions. If the required lower bound for rivals in \eqref{eq:endpoints} is $r_i$, the other three bundles must together contain at least $3r_i$ items expensive for $i$. A smaller total outside bundle $i$ rules out that candidate. A completed allocation is written as a witness. Any missed case must still pass the independent coverage requirements of \cref{sec:verify}. The mathematical lower bound in \cref{prop:parity} is independent of the search.
+
+\paragraph{A second verification.}
+The independent program \code{grid.py} checks every individual deletion against every rival at both endpoints, including the extra protected comparisons. It verifies the range of the counts directly. Each table entry has at most seven copies of a single cheap set, so its base quotient in every coordinate is zero or one. For a target quotient, the only possibilities relevant to a fixed certificate are equality with the base quotient, strict excess in a permitted coordinate, or failure. Hence it suffices to distinguish $0,1,\ge2$ for each of the ten nonempty cheap sets. For the empty set, $0,\ge1$ suffice because more rounds are always allowed. Distinguishing zero matters because some third-set repairs use a full round of this set.
+
+After all 24 relabellings, the checker takes the union of the resulting classes using bitsets. It admits the elementary cases directly. It uses neither minimal families nor the two-stage choice of bases. Of the $4^{11}\cdot2\cdot3^{10}=495{,}338{,}913{,}792$ labelled classes, exactly 36 are outside the universal coverage. The checker compares the uncovered classes with the predicted set for every labelled residue. There are six choices of the pair of residue three, three quotient classes for it, and two positive quotient classes for the complementary pair of residue one. Every other set must be absent. These are exactly the parity family.
+
+\paragraph{A query bound for general instances.}
+With the cheap sets given, even the full problem admits an upper bound of $O(\log(m+1))$ binary cost queries per agent for $m\ge1$. To see this, consider every possible comparison in \eqref{eq:efx}. By \eqref{eq:affine}, any nonconstant comparison has its only possible change of sign at a rational number whose numerator and denominator have absolute value at most $m$. Sort the $O(m^2)$ distinct such fractions in $[0,1]$, including zero and one. Binary search using questions of the form $x_i\le t$ locates each row in a closed interval between consecutive fractions. Choose an interior representative for each row and apply \cref{thm:main}. For the returned allocation every required inequality holds throughout the corresponding interval, including its endpoints. This bounds the number of queries for finding an allocation. Forming the list explicitly can take more than linear time.
+
+\newpage
+\subsection*{Open questions}
+The universal classification concerns the reduced instance. Restoring a chore cheap for three or four agents can change which bundles an agent finds cheapest. Whether a constant number of comparisons suffices for the full problem remains open here. At five agents the reduction by insertion leaves all sets of size at most three, so the residual alphabet has 26 elements. A direct analogue of our residue enumeration would have $5^{26}$ labelled vectors. Extending the existence result in this way would require a substantial additional reduction.
+
+\subsection*{Computational materials}
+The accompanying supplement includes the certificate, two exact checkers, the generator and an allocator for labelled inputs. From the supplement directory run \code{python3 -B verify.py} for the proof check and \code{python3 -B grid.py} for the second verification. Both use only the Python standard library. The SHA-256 digest of \code{universal.txt} is\\[1pt]
+{\small\code{db608688b695d9728e62593005afbc52257b0982dfa61adfc4051775a91e1e77}}.
+
+The command \code{python3 -B replay.py -{}-regenerate} also rebuilds the table from its mathematical specification with a C++17 compiler, compares the output byte for byte, and runs the labelled allocation tests. Regeneration uses only integer operations. Verification uses the recorded allocations directly and does not depend on the order in which the generator found them.
+
+\paragraph{Use of AI tools.}
+The author used OpenAI Codex, Google, and Anthropic AI models to review proofs and assist with drafting, and takes full responsibility for the content.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{5pt}
+\bibitem{alrs} H. Aziz, J. Lindsay, A. Ritossa, and M. Suzuki.
+\href{https://www.ifaamas.org/Proceedings/aamas2023/pdfs/p143.pdf}{Fair allocation of two types of chores}.
+In \emph{Proceedings of AAMAS}, pp. 143--151, 2023.
+
+\bibitem{bhpv} G. Benadè, D. Halpern, A. Psomas, and P. Verma.
+On the existence of envy-free allocations beyond additive valuations.
+\arx{2307.09648}, 2023.
+
+\bibitem{ddi} V. Davidiuk, Y. Dementiev, and A. Ignatiev.
+EFX and PO allocation exists for two types of chores.
+\arx{2612.15762}, 2026.
+
+\bibitem{fkv} A. Filos-Ratsikas, G. Kalantzis, and A. A. Voudouris.
+Approximate-EFX allocations with ordinal and limited cardinal information.
+\arx{2602.08714}, 2026.
+
+\bibitem{ht} W. He and B. Tao.
+EFX for additive chores: Nonexistence, Pareto incompatibility, and bi-valued existence.
+\arx{2606.08872v3}, 2026.
+
+\bibitem{kms} Y. Kobayashi, R. Mahara, and S. Sakamoto.
+\href{https://doi.org/10.1016/j.tcs.2024.115010}{EFX allocations for indivisible chores: Matching-based approach}.
+\emph{Theoretical Computer Science} 1026, 115010, 2025.
+Numbering follows \arx{2305.04168}.
+
+\bibitem{lwz} Z. Lin, X. Wu, and S. Zhou.
+\href{https://doi.org/10.24963/ijcai.2025/440}{Approximately EFX and fPO allocations for bivalued chores}.
+In \emph{Proceedings of IJCAI}, pp. 3952--3960, 2025.
+\end{thebibliography}
+\end{document}

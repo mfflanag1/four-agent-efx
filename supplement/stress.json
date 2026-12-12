@@ -1,0 +1,56 @@
+{
+  "callback_indices_one_based": {
+    "1": 166,
+    "2": 142,
+    "3": 114,
+    "4": 78
+  },
+  "checks": {
+    "core_calls": 10113,
+    "core_comparisons": 1777480,
+    "core_exception_inputs": 250,
+    "core_universal_inputs": 9613,
+    "fractional_instances": 1159,
+    "inserted_items": 65587,
+    "instances_with_insertions": 3239,
+    "instances_with_zero": 2858,
+    "literal_comparisons": 1479308,
+    "max_items": 10008,
+    "negative_controls": 2,
+    "public_exact_half": 717,
+    "public_half_decisions": 2451,
+    "zero_deletions": 47296
+  },
+  "core_inputs": 9863,
+  "core_inputs_by_family": {
+    "complement_counts": 1323,
+    "large_lift": 3,
+    "long_complement": 21,
+    "one_item_added": 231,
+    "one_item_replaced": 231,
+    "one_round_added": 231,
+    "overlapping_rounds": 2200,
+    "small": 364,
+    "small_plus_all_high_rounds": 364,
+    "sparse_residual": 2200,
+    "two_mask_controls": 2695
+  },
+  "public_inputs": 6206,
+  "public_inputs_by_family": {
+    "all_masks": 81,
+    "arbitrary": 1800,
+    "complement_threshold": 750,
+    "empty_or_constant": 144,
+    "exception_with_restoration": 720,
+    "insertion_heavy": 600,
+    "large_lift": 3,
+    "long_reinsertions": 2,
+    "single_insertion_class": 405,
+    "threshold_tensor": 1701
+  },
+  "seed": 20261212,
+  "sha256": {
+    "allocate.py": "394dcece4508f1dfa1f6034b2e821be626803556f0937cffc5776ae51b148183",
+    "universal.txt": "db608688b695d9728e62593005afbc52257b0982dfa61adfc4051775a91e1e77"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "sha256": "db608688b695d9728e62593005afbc52257b0982dfa61adfc4051775a91e1e77",
+  "records": 198297,
+  "distinct_keys": 198297,
+  "largest_base_multiplicity": 7,
+  "individual_deletion_endpoint_comparisons": 26109824,
+  "additional_force_endpoint_comparisons": 6307552,
+  "grid": {
+    "permutations": 24,
+    "labelled_residues": 4194304,
+    "universal_bare_residues": 4193133,
+    "remaining_residues": 1171,
+    "small_classes_used": 728,
+    "quotient_classes_per_residue": 118098,
+    "labelled_classes": 495338913792,
+    "classes_with_universal_allocation": 495338913756,
+    "universal_exceptions": 36,
+    "universal_exceptions_exactly_parity_family": true
+  },
+  "one_comparison_templates": [
+    {
+      "counts_6_9": [
+        3,
+        5
+      ],
+      "force_decimal": 9,
+      "agent_1_based": 4,
+      "at_most_half": [
+        "99",
+        "66",
+        "6",
+        "999"
+      ],
+      "at_least_half": [
+        "99",
+        "69",
+        "69",
+        "69"
+      ]
+    },
+    {
+      "counts_6_9": [
+        5,
+        7
+      ],
+      "force_decimal": 15,
+      "agent_1_based": 2,
+      "at_most_half": [
+        "99",
+        "6669",
+        "669",
+        "999"
+      ],
+      "at_least_half": [
+        "999",
+        "669",
+        "666",
+        "999"
+      ]
+    }
+  ]
+}
